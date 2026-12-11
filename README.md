@@ -1,5 +1,7 @@
 # Portfolio de Matías Szpektor
 
+🌐 **[szpektor.vercel.app](https://szpektor.vercel.app)**
+
 Mi sitio personal: estudiante de Ingeniería en Inteligencia Artificial (UdeSA) y Ciencias de la Computación (UBA). Proyectos de visión por computadora, machine learning, geometría 3D y hardware.
 
 ## Cómo está hecho
@@ -12,4 +14,4 @@ Mi sitio personal: estudiante de Ingeniería en Inteligencia Artificial (UdeSA) 
 
 ## Publicación
 
-Se publica en Vercel con cada push a `main`. Para verlo localmente, abrí `index.html` en el navegador.
+Se publica en [szpektor.vercel.app](https://szpektor.vercel.app) con cada push a `main`, a través de Vercel. Para verlo localmente, abrí `index.html` en el navegador.
