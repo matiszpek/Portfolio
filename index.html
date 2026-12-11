@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matías Szpektor | IA, visión por computadora y algoritmos</title>
+<meta name="claude:search" content="Portfolio personal de un estudiante de ingeniería en inteligencia artificial y ciencias de la computación. Abre con una escena animada de detección de objetos sobre una cancha de fútbol y sigue con proyectos ilustrados, una tabla de reconocimientos, formación, herramientas y contacto. Estética de póster de laboratorio con cajas de detección.">
+<meta name="description" content="Matías Szpektor: estudiante de Ingeniería en IA (UdeSA) y Ciencias de la Computación (UBA). Proyectos de machine learning, visión por computadora, reconstrucción 3D y hardware.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;600&family=Red+Hat+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: limpio y preciso, como un buen paper de visión: mucho aire, líneas finas, un solo acento.
+   IDEA: la página es la salida de un detector: cajas, etiquetas y confianza sobre un papel milimetrado.
+   PICTURE: la cancha vista desde arriba con jugadores y pelota detectados en vivo (xG SHA), enmarcada como figura.
+   COLOUR and TYPE: papel claro con grilla de puntos, tinta azul Oxford, magenta solo para lo detectado; Red Hat Display + Text.
+   LAYOUT: columna de 1120px, ritmo de 8px, secciones separadas por aire y líneas finas, sin bandas de color. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfcfe,#080d1c);--panel:light-dark(#ffffff,#0e1529);--soft:light-dark(#f2f5fb,#111a33);
+--ink:light-dark(#0b1630,#e9eef9);--muted:light-dark(#5a6684,#97a3c2);--line:light-dark(#e3e8f2,#1d2742);
+--dot:light-dark(#dfe5f1,#18213b);--hot:#e0115f;--hot2:light-dark(#c40f53,#ff5c97);
+--shadow:0 1px 2px light-dark(#0b16300d,#0006),0 12px 32px -16px light-dark(#0b163026,#000c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;color:var(--ink);font:16px/1.65 "Red Hat Text",system-ui,sans-serif;overflow-x:clip;
+background:radial-gradient(var(--dot) 1px,transparent 1.2px) 0 0/24px 24px,var(--bg)}
+a{color:inherit}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0;letter-spacing:-.015em}
+h2{font-size:clamp(28px,3.2vw,36px);font-weight:800}
+h3{font-size:20px;font-weight:700}
+p{text-wrap:pretty}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(5vw,20px)}
+.band{padding:clamp(56px,7vw,104px) 0 0}
+.tag{font-family:"Red Hat Mono",monospace;font-size:12.5px}
+/* nav */
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:16px;height:64px}
+nav .me{display:flex;align-items:center;gap:10px;font-family:"Red Hat Display";font-weight:800;font-size:17px;text-decoration:none;margin-right:auto;white-space:nowrap}
+nav .me i{width:14px;height:14px;border:2px solid var(--hot);display:inline-block}
+nav .links{display:flex;gap:2px;overflow-x:auto}
+nav .links a{flex:none;text-decoration:none;font-size:15px;padding:10px 12px;border-radius:8px;color:var(--muted)}
+nav .links a:hover,nav .links a:focus-visible{color:var(--ink);background:var(--soft)}
+nav .ncta{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 16px;border-radius:10px;background:var(--hot);color:#fff;font-weight:600;font-size:15px;text-decoration:none;box-shadow:0 6px 18px -8px #e0115f99;transition:transform .15s,background .15s}
+nav .ncta:hover{background:#c40f53;transform:translateY(-1px)}
+nav .ncta:focus-visible{outline:2px solid var(--hot);outline-offset:3px}
+.toast{position:fixed;z-index:10;top:76px;right:max(5vw,20px);display:flex;align-items:center;gap:10px;max-width:calc(100vw - 40px);padding:12px 16px;border-radius:12px;background:var(--ink);color:var(--bg);font-size:14.5px;box-shadow:var(--shadow);opacity:0;transform:translateY(-8px);pointer-events:none;transition:opacity .2s,transform .2s}
+.toast.on{opacity:1;transform:none}
+.toast svg{color:#ff5c97;flex:none}
+.toast b{font-weight:600}
+.contact.flash{animation:flash 1.2s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 0 #e0115f66}100%{box-shadow:0 0 0 14px #e0115f00}}
+/* hero */
+.hero{padding:clamp(48px,7vw,96px) 0 0}
+.kicker{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.pill{font-size:13.5px;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--muted)}
+.pill b{color:var(--ink);font-weight:600}
+.hero h1{font-size:clamp(44px,7vw,84px);font-weight:800;letter-spacing:-.03em}
+.hero h1 .cursor{display:inline-block;width:.09em;height:.8em;background:var(--hot);margin-left:.06em;vertical-align:-.04em}
+.hero p.lead{font-size:clamp(17px,1.5vw,19px);max-width:60ch;color:var(--muted);margin:18px 0 0}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:10px;font-weight:600;text-decoration:none;font-size:15px;transition:background .15s,border-color .15s,transform .15s}
+.btn.main{background:var(--ink);color:var(--bg)}.btn.main:hover{transform:translateY(-1px)}
+.btn.alt{border:1px solid var(--line);background:var(--panel);color:var(--ink)}.btn.alt:hover{border-color:var(--muted)}
+.btn:focus-visible,nav a:focus-visible,.proj a:focus-visible,.mail:focus-visible{outline:2px solid var(--hot);outline-offset:3px}
+figure{margin:0}
+.scene{position:relative;height:clamp(280px,40vw,480px);margin-top:clamp(40px,5vw,64px);border-radius:18px;overflow:hidden;background:#0f3b2a;box-shadow:var(--shadow);outline:1px solid var(--line);outline-offset:6px}
+.scene canvas{position:absolute;inset:0;width:100%;height:100%}
+figcaption{margin-top:16px;font-size:13.5px;color:var(--muted)}
+figcaption b{color:var(--ink);font-weight:600}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stat{padding:22px 20px 22px 0}
+.stat+.stat{padding-left:20px;border-left:1px solid var(--line)}
+.stat b{display:block;font-family:"Red Hat Display";font-size:clamp(26px,2.8vw,34px);font-weight:800;letter-spacing:-.02em}
+.stat span{color:var(--muted);font-size:14px;line-height:1.4;display:block;margin-top:4px}
+/* section head */
+.head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;margin-bottom:28px}
+.head p{margin:0;color:var(--muted);max-width:50ch;font-size:15px}
+/* projects */
+.projects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.proj{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:0 0 20px;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s,border-color .2s}
+.proj:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:light-dark(#d3dbea,#2a3658)}
+.proj.big{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);padding:0}
+.proj.big .fig{border-radius:15px 0 0 15px;height:100%;min-height:320px;border-bottom:0;border-right:1px solid var(--line)}
+.proj.big .body{padding:32px}
+.fig{position:relative;height:200px;color:light-dark(#0b1f4b,#c9d4f0);background:var(--soft);border-radius:15px 15px 0 0;overflow:hidden;border-bottom:1px solid var(--line)}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.body{padding:20px 22px 0;display:flex;flex-direction:column;gap:10px;flex:1}
+.meta{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;color:var(--muted);font-size:13.5px}
+.meta .tag{color:var(--hot2)}
+.box{position:absolute;border:1.5px solid var(--hot);pointer-events:none;opacity:0;transition:opacity .2s,inset .25s}
+.box::before{content:attr(data-l);position:absolute;left:-1.5px;top:-22px;background:var(--hot);color:#fff;font:500 11.5px/1 "Red Hat Mono",monospace;padding:5px 7px;white-space:nowrap}
+.proj .box{inset:38px 18px 18px}
+.proj:hover .box,.proj:focus-within .box{opacity:1;inset:34px 14px 14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 0;padding:0;list-style:none}
+.chips li{font-size:12.5px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.proj p{margin:0;font-size:15.5px}
+.proj ul.pts{margin:0;padding-left:18px;color:var(--muted);font-size:15px}
+.proj ul.pts li+li{margin-top:4px}
+.proj .go{margin-top:auto;padding-top:6px}
+.proj .go a{font-weight:600;font-size:15px;color:var(--ink);text-decoration:none;display:inline-flex;gap:6px;min-height:44px;align-items:center}
+.proj .go a span{color:var(--hot2);transition:transform .15s}
+.proj .go a:hover span{transform:translateX(3px)}
+.mini{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:20px}
+.mini .proj{padding:22px}
+.mini .body{padding:0}
+/* table */
+.tbl{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:16px 22px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:600;background:var(--soft)}
+td.r{font-weight:600;white-space:nowrap}
+td.r::before{content:"";display:inline-block;width:8px;height:8px;border:1.5px solid var(--hot);margin-right:10px;vertical-align:1px}
+td.y{white-space:nowrap;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+/* two col */
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{position:relative;padding:0 0 22px 26px;border-left:1px solid var(--line);margin-left:5px}
+.tl li:last-child{padding-bottom:0}
+.tl li::before{content:"";position:absolute;left:-6px;top:6px;width:11px;height:11px;border:1.5px solid var(--hot);background:var(--bg)}
+.tl b{display:block;font-family:"Red Hat Display";font-size:18px;line-height:1.3}
+.tl span{color:var(--muted);font-size:15px}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.tool{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
+.tool h3{font-size:17px;margin-bottom:14px}
+.tool dl{margin:0;display:grid;gap:2px}
+.tool dt{font-weight:600;font-size:15px}.tool dd{margin:0 0 10px;color:var(--muted);font-size:14px;line-height:1.5}
+/* about */
+.about{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:56px;align-items:center}
+.photo{position:relative;aspect-ratio:440/495}
+.photo img{width:100%;height:100%;object-fit:cover;border-radius:14px;display:block;box-shadow:var(--shadow)}
+.photo .box{inset:9% 15% 33% 22%;opacity:1}
+.about p{margin:0 0 14px;max-width:62ch;color:var(--muted)}
+.about p:first-of-type{color:var(--ink);font-size:18px}
+/* contact */
+.contact{margin-top:clamp(56px,7vw,104px);background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(28px,4vw,48px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
+.contact p{color:var(--muted);margin:10px 0 0;max-width:48ch}
+.mail{display:inline-block;margin-top:18px;font-family:"Red Hat Display";font-size:clamp(20px,2.4vw,28px);font-weight:700;text-decoration:none;border-bottom:2px solid var(--hot);overflow-wrap:anywhere}
+.contact .cta{margin-top:0}
+footer{color:var(--muted);font-size:13.5px;padding:40px 0 48px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+@media(max-width:900px){.proj.big{grid-template-columns:minmax(0,1fr)}.proj.big .fig{border-radius:15px 15px 0 0;min-height:220px;border-right:0;border-bottom:1px solid var(--line)}.tools{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat:nth-child(3){padding-left:0;border-left:0}.stat:nth-child(n+3){border-top:1px solid var(--line)}.contact{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){nav .ncta{padding:8px 12px}nav .ncta svg{display:none}.projects,.mini,.cols{grid-template-columns:minmax(0,1fr)}.about{grid-template-columns:minmax(0,1fr);gap:28px}.photo{max-width:220px}nav .links a{padding:10px 8px;font-size:14px}nav .me span{display:none}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:13px 14px}.hide-s{display:none}td.r{white-space:normal}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}.contact.flash{animation:none}html{scroll-behavior:auto}.box,.proj,.btn{transition:none}.proj:hover{transform:none}}
+</style>
+</head>
+<body>
+<nav aria-label="Secciones"><div class="wrap">
+  <a class="me" href="#inicio"><i aria-hidden="true"></i>Matías Szpektor</a>
+  <div class="links"><a href="#proyectos">Proyectos</a><a href="#logros">Logros</a><a href="#formacion">Formación</a><a href="#herramientas">Herramientas</a></div>
+  <a class="ncta" id="ncta" href="#contacto"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Contacto</a>
+</div></nav>
+<div class="toast" id="toast" role="status" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12.5 10 17 19 7"/></svg><span id="toastmsg"></span></div>
+
+<header class="hero" id="inicio">
+  <div class="wrap">
+    <div>
+      <div class="kicker"><span class="pill"><b>Ingeniería en IA</b> · UdeSA</span><span class="pill"><b>Ciencias de la Computación</b> · UBA</span></div>
+      <h1>Matías Szpektor<span class="cursor" aria-hidden="true"></span></h1>
+      <p class="lead">Estudio dos carreras a la vez y construyo proyectos de visión por computadora, machine learning, geometría 3D y hardware. Lo que más disfruto es tomar algo que funciona y hacer que funcione mejor.</p>
+      <div class="cta">
+        <a class="btn main" href="#proyectos">Ver proyectos ↓</a>
+        <a class="btn alt" href="https://github.com/matiszpek">GitHub</a>
+        <a class="btn alt" href="https://www.linkedin.com/in/matias-szpektor">LinkedIn</a>
+      </div>
+    </div>
+    <figure>
+      <div class="scene" aria-label="Animación: un detector marca jugadores y la pelota sobre una cancha de fútbol vista desde arriba"><canvas id="pitch"></canvas></div>
+      <figcaption><b>Fig. 1.</b> Detección de jugadores y pelota desde arriba, en el espíritu de xG SHA. Escena simulada.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<section style="padding-top:clamp(40px,5vw,64px)">
+  <div class="wrap">
+    <div class="stats">
+      <div class="stat"><b>2 carreras</b><span>en paralelo: UdeSA y UBA</span></div>
+      <div class="stat"><b>Top 20</b><span>en la OIA a nivel nacional, 2024</span></div>
+      <div class="stat"><b>+94%</b><span>de exactitud en EXODIA, NASA Space Apps 2025</span></div>
+      <div class="stat"><b>5 proyectos</b><span>de punta a punta, del hardware al modelo</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="proyectos">
+  <div class="wrap">
+    <div class="head"><h2>Proyectos</h2><p>Pasá el mouse por cada uno: aparece detectado, con la confianza que le tengo.</p></div>
+    <div class="projects">
+
+      <article class="proj big">
+        <div class="fig"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          
+          <g fill="none" stroke="currentColor" stroke-width="1.4" opacity=".9">
+            <path id="sole" d="M200 40c38 0 58 34 56 78-2 40-14 66-12 100 2 32-12 52-44 52s-46-20-44-52c2-34-10-60-12-100-2-44 18-78 56-78z"/>
+            <use href="#sole" transform="translate(200 160) scale(.86) translate(-200 -160)"/>
+            <use href="#sole" transform="translate(200 160) scale(.72) translate(-200 -160)"/>
+            <use href="#sole" transform="translate(200 160) scale(.58) translate(-200 -160)"/>
+            <use href="#sole" transform="translate(200 160) scale(.44) translate(-200 -160)"/>
+          </g>
+          <g stroke="#e0115f" stroke-width="1" opacity=".55">
+            <path d="M150 120h100M146 170h108M152 220h96" stroke-dasharray="3 4"/>
+          </g>
+          <g font-family="Red Hat Mono, monospace" font-size="10" fill="currentColor"><text x="270" y="124">extracción de planta</text><text x="270" y="174">extrusión</text><text x="270" y="224">lattice imprimible</text></g>
+        </svg><div class="box" data-l="trevian 0.97"></div></div>
+        <div class="body">
+          <div class="meta"><span class="tag">2025 – 2026</span><span>Proyecto en equipo</span></div>
+          <h3>TREVIAN</h3>
+          <p>Plantillas ortopédicas a medida a partir de un escaneo 3D del pie, generadas automáticamente. La idea: escanearte el pie en casa, en minutos, sin hardware ni especialista.</p>
+          <ul class="pts"><li>Pipeline: escaneo STL/USDZ, extracción de la planta, extrusión en Blender y estructura imprimible.</li><li>Normalización de orientación con PCA e ICP.</li><li>Expusimos en MVPexperience (noviembre 2025).</li></ul>
+          <ul class="chips"><li>Python</li><li>trimesh</li><li>Open3D</li><li>Blender (bpy)</li><li>scikit-learn</li></ul>
+          <div class="go"><a href="https://github.com/matiszpek/TREVIAN">Ver el código <span>→</span></a></div>
+        </div>
+      </article>
+
+      <article class="proj">
+        <div class="fig"><svg viewBox="0 0 400 210" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <g stroke="currentColor" stroke-width="1" opacity=".3"><path d="M30 40v140h350"/></g>
+          <path d="M30 80 C70 78 90 84 120 80 S170 82 190 80 C198 80 202 132 212 132 S226 80 236 80 C270 78 300 84 330 80 S360 82 380 80" fill="none" stroke="currentColor" stroke-width="2.2"/>
+          <g fill="#2b4a9a" opacity=".5"><circle cx="60" cy="83" r="2"/><circle cx="100" cy="76" r="2"/><circle cx="150" cy="84" r="2"/><circle cx="205" cy="127" r="2"/><circle cx="218" cy="129" r="2"/><circle cx="260" cy="77" r="2"/><circle cx="320" cy="84" r="2"/><circle cx="360" cy="78" r="2"/></g>
+          <rect x="182" y="66" width="62" height="78" fill="none" stroke="#e0115f" stroke-width="2"/>
+          <text x="182" y="60" font-family="Red Hat Mono, monospace" font-size="11" fill="#e0115f">tránsito</text>
+          <text x="30" y="200" font-family="Red Hat Mono, monospace" font-size="10" fill="currentColor" opacity=".7">brillo de la estrella en el tiempo</text>
+        </svg><div class="box" data-l="exodia 0.94"></div></div>
+        <div class="body">
+          <div class="meta"><span class="tag">2025</span><span>NASA Space Apps Challenge</span></div>
+          <h3>EXODIA</h3>
+          <p>Clasifica candidatos a exoplaneta a partir de los catálogos de la NASA (Kepler, TESS y K2). Hecho en equipo de tres, en un fin de semana, y reconocido por el desafío.</p>
+          <ul class="chips"><li>scikit-learn</li><li>Random Forest</li><li>Stacking</li><li>pandas</li></ul>
+          <div class="go"><a href="https://github.com/matiszpek/Exoplanet-detection-using-AI">Ver el código <span>→</span></a></div>
+        </div>
+      </article>
+
+      <article class="proj">
+        <div class="fig"><svg viewBox="0 0 400 210" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <rect x="20" y="20" width="360" height="170" rx="4" fill="#14553b"/>
+          <g fill="none" stroke="#ffffff88" stroke-width="1.5"><rect x="20" y="20" width="360" height="170" rx="4"/><path d="M200 20v170"/><circle cx="200" cy="105" r="26"/><rect x="20" y="62" width="44" height="86"/><rect x="336" y="62" width="44" height="86"/></g>
+          <g><circle cx="300" cy="100" r="34" fill="#e0115f" opacity=".35"/><circle cx="310" cy="96" r="18" fill="#e0115f" opacity=".45"/><circle cx="250" cy="70" r="24" fill="#e0115f" opacity=".25"/><circle cx="160" cy="130" r="20" fill="#e0115f" opacity=".2"/></g>
+          <g fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="5 4"><path d="M120 150 C170 120 220 140 270 96"/><path d="M90 60 C140 70 190 60 236 74"/></g>
+        </svg><div class="box" data-l="xg-sha 0.91"></div></div>
+        <div class="body">
+          <div class="meta"><span class="tag">En desarrollo</span><span>Proyecto personal</span></div>
+          <h3>xG SHA</h3>
+          <p>Análisis de partidos de fútbol con visión por computadora: detectar jugadores y pelota en video semiprofesional para calcular posesión, goles esperados, pases, mapas de calor y velocidad.</p>
+          <p style="color:var(--muted)">En paralelo armé una materia propia de visión desde cero, donde implemento todo a mano antes de usar librerías.</p>
+          <ul class="chips"><li>Visión por computadora</li><li>Detección</li><li>OpenCV</li><li>NumPy</li></ul>
+          <div class="go"><a href="https://github.com/matiszpek/xG-SHA_didactico">Ver la materia <span>→</span></a></div>
+        </div>
+      </article>
+
+      <article class="proj">
+        <div class="fig"><svg viewBox="0 0 400 210" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <g fill="none" stroke="currentColor" stroke-width="1.6"><rect x="34" y="40" width="56" height="56"/><path d="M34 76h56M62 40v36"/><rect x="34" y="118" width="56" height="44"/><path d="M62 118v44"/><rect x="108" y="40" width="44" height="56"/><path d="M108 76h44"/></g>
+          <path d="M170 100h44" stroke="#e0115f" stroke-width="2" marker-end="url(#ar)"/>
+          <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e0115f"/></marker></defs>
+          <g stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+            <path d="M290 50l60 30-60 30-60-30z" fill="#c9d4f0"/><path d="M230 80v60l60 30v-60z" fill="#8da2d8"/><path d="M350 80v60l-60 30v-60z" fill="#5a75bd"/>
+            <path d="M260 65l30 15 30-15" fill="none" stroke-dasharray="3 3"/>
+          </g>
+          <text x="34" y="186" font-family="Red Hat Mono, monospace" font-size="10" fill="currentColor" opacity=".7">vistas a mano → modelo 3D</text>
+        </svg><div class="box" data-l="223d 0.92"></div></div>
+        <div class="body">
+          <div class="meta"><span class="tag">2024</span><span>Proyecto en equipo, ORT</span></div>
+          <h3>223D</h3>
+          <p>Convierte fotos de vistas dibujadas a mano en un modelo 3D. Visión artificial para digitalizar los planos y un algoritmo de reconstrucción propio para relacionar las vistas.</p>
+          <ul class="chips"><li>Python</li><li>Visión por computadora</li><li>OCR</li><li>Vóxeles</li></ul>
+          <div class="go"><a href="https://github.com/matiszpek/Proyecto-4to">Ver el código <span>→</span></a></div>
+        </div>
+      </article>
+
+      <article class="proj">
+        <div class="fig"><svg viewBox="0 0 400 210" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <path d="M60 170 C120 60 280 60 340 170" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 5" opacity=".5"/>
+          <g transform="translate(200 105) rotate(-18)">
+            <rect x="-70" y="-30" width="140" height="60" rx="16" fill="currentColor"/>
+            <g id="leds"><circle cx="-54" cy="-30" r="5" fill="#e0115f"/><circle cx="-36" cy="-30" r="5" fill="#ff6fa3"/><circle cx="-18" cy="-30" r="5" fill="#5a75bd"/><circle cx="0" cy="-30" r="5" fill="#2bd4c4"/><circle cx="18" cy="-30" r="5" fill="#ffd34d"/><circle cx="36" cy="-30" r="5" fill="#e0115f"/><circle cx="54" cy="-30" r="5" fill="#ff6fa3"/></g>
+            <use href="#leds" transform="translate(0 60)"/>
+            <rect x="-62" y="26" width="28" height="14" rx="4" fill="#222"/><rect x="34" y="26" width="28" height="14" rx="4" fill="#222"/>
+          </g>
+        </svg><div class="box" data-l="neodrift 0.96"></div></div>
+        <div class="body">
+          <div class="meta"><span class="tag">2023</span><span>Proyecto en equipo, ORT</span></div>
+          <h3>NeoDrift</h3>
+          <p>Auto de derrape a control remoto cubierto de LEDs NeoPixel, con una app para pintar las luces en tiempo real. Primero con Arduino y nRF24L01, después con ESP32 y ESP-NOW.</p>
+          <ul class="chips"><li>C++</li><li>ESP32</li><li>Node.js</li><li>WebSocket</li><li>Impresión 3D</li></ul>
+          <div class="go"><a href="https://github.com/matiszpek/Proyecto3ro">Ver el código <span>→</span></a></div>
+        </div>
+      </article>
+    </div>
+
+    <div class="mini">
+      <article class="proj"><div class="body">
+        <h3>omaspotifymini</h3>
+        <p>Mini reproductor flotante y atajos globales de música para Omarchy, en Linux. Es la versión para Linux de un overlay que hice para Windows.</p>
+        <ul class="chips"><li>QML</li><li>Quickshell</li><li>MPRIS</li></ul>
+        <div class="go"><a href="https://github.com/matiszpek/omaspotifymini">Ver el código <span>→</span></a></div>
+      </div></article>
+      <article class="proj"><div class="body">
+        <h3>Bot de butacas IMAX</h3>
+        <p>Revisa las funciones cada 10 minutos, puntúa las butacas según qué tan centradas están y avisa por mail cuando aparece un buen par.</p>
+        <ul class="chips"><li>Python</li><li>Scraping</li><li>GitHub Actions</li></ul>
+        <div class="go"><a href="https://github.com/matiszpek/imax-odisea-bot">Ver el código <span>→</span></a></div>
+      </div></article>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="logros">
+  <div class="wrap">
+    <div class="head"><h2>Reconocimientos</h2></div>
+    <div class="tbl"><table>
+      <thead><tr><th>Competencia</th><th>Resultado</th><th class="hide-s" style="text-align:right">Año</th></tr></thead>
+      <tbody>
+        <tr><td>OIA, Olimpíada Informática Argentina</td><td class="r">Puesto 20 nacional</td><td class="y hide-s">2024</td></tr>
+        <tr><td>NASA Space Apps Challenge, con EXODIA</td><td class="r">Reconocimiento del desafío</td><td class="y hide-s">2025</td></tr>
+        <tr><td>Olimpíada de Matemática</td><td class="r">Final nacional</td><td class="y hide-s">2024</td></tr>
+        <tr><td>MVPexperience, con TREVIAN</td><td class="r">Expositores</td><td class="y hide-s">2025</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band" id="formacion">
+  <div class="wrap cols">
+    <div>
+      <div class="head"><h2>Formación</h2></div>
+      <ul class="tl">
+        <li><b>Ingeniería en Inteligencia Artificial</b><span>Universidad de San Andrés · 2026 – presente</span></li>
+        <li><b>Licenciatura en Ciencias de la Computación</b><span>Universidad de Buenos Aires, Exactas · 2026 – presente</span></li>
+        <li><b>Bachiller técnico, orientación TIC</b><span>Escuela Técnica ORT · 2021 – 2025</span></li>
+      </ul>
+    </div>
+    <div>
+      <div class="head"><h2>Liderazgo</h2></div>
+      <ul class="tl">
+        <li><b>Madrij</b><span>Sociedad Hebraica Argentina · 2025 – presente. Coordino y acompaño grupos de chicos y jóvenes.</span></li>
+        <li><b>Presidente</b><span>BBYO Argentina · 2024 – 2025</span></li>
+        <li><b>Idiomas</b><span>Español nativo · inglés profesional · hebreo básico</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="herramientas">
+  <div class="wrap">
+    <div class="head"><h2>Herramientas</h2><p>Sin barras de porcentaje: cada una, con el lugar donde la usé de verdad.</p></div>
+    <div class="tools">
+      <div class="tool"><h3>ML y visión</h3><dl>
+        <dt>scikit-learn</dt><dd>Modelos de ensamble en EXODIA</dd>
+        <dt>TensorFlow / Keras</dt><dd>Redes neuronales en cursos y proyectos propios</dd>
+        <dt>OpenCV y NumPy</dt><dd>Visión desde cero en xG SHA, digitalización en 223D</dd></dl></div>
+      <div class="tool"><h3>Geometría 3D</h3><dl>
+        <dt>trimesh y Open3D</dt><dd>Procesamiento del escaneo en TREVIAN</dd>
+        <dt>Blender (bpy)</dt><dd>Generación automática de plantillas</dd>
+        <dt>Impresión 3D</dt><dd>Piezas de NeoDrift y plantillas</dd></dl></div>
+      <div class="tool"><h3>Hardware y sistemas</h3><dl>
+        <dt>C++, Arduino y ESP32</dt><dd>Control y comunicación inalámbrica en NeoDrift</dd>
+        <dt>Node.js y WebSocket</dt><dd>App en tiempo real para las luces</dd>
+        <dt>Linux y GitHub Actions</dt><dd>Mi entorno diario y bots que corren solos</dd></dl></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap about">
+    <div class="photo"><img src="foto.jpg" alt="Foto de Matías Szpektor" width="440" height="495"><div class="box" data-l="matías 0.99"></div></div>
+    <div>
+      <h2 style="margin-bottom:20px">Sobre mí</h2>
+      <p>Soy curioso y aprendo construyendo. Me gusta mezclar teoría con práctica: la matemática y los modelos, pero también los sensores, el hardware y los datos reales.</p>
+      <p>Me encuentro cómodo en hackatones, olimpiadas y equipos donde cada uno trae algo distinto.</p>
+      <p>Fuera de la pantalla soy madrij en Hebraica y juego al fútbol, que es de donde salió xG SHA.</p>
+    </div>
+  </div>
+</section>
+
+<section id="contacto">
+  <div class="wrap">
+    <div class="contact">
+      <div>
+        <h2>Hablemos</h2>
+        <p>Por proyectos, investigación o ideas para construir algo juntos.</p>
+        <a class="mail" href="mailto:matirulosz@gmail.com">matirulosz@gmail.com</a>
+      </div>
+      <div class="cta"><a class="btn alt" href="https://github.com/matiszpek">GitHub</a><a class="btn alt" href="https://www.linkedin.com/in/matias-szpektor">LinkedIn</a></div>
+    </div>
+  </div>
+</section>
+<footer><div class="wrap"><span>© <span id="yr"></span> Matías Szpektor</span><span>Buenos Aires, Argentina</span></div></footer>
+
+<script>
+{
+  document.getElementById('yr').textContent = new Date().getFullYear();
+  const cv = document.getElementById('pitch'), ctx = cv.getContext('2d');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const mail = 'matirulosz@gmail.com', toast = document.getElementById('toast'), tmsg = document.getElementById('toastmsg');
+  let tt;
+  const say = html => { tmsg.innerHTML = html; toast.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove('on'), 3200); };
+  document.getElementById('ncta').addEventListener('click', e => {
+    e.preventDefault();
+    const box = document.querySelector('.contact');
+    document.getElementById('contacto').scrollIntoView({behavior: still ? 'auto' : 'smooth'});
+    box.classList.remove('flash'); void box.offsetWidth; box.classList.add('flash');
+    const ok = () => say('Mail copiado: <b>' + mail + '</b>');
+    const no = () => say('Mi mail: <b>' + mail + '</b>');
+    try { navigator.clipboard.writeText(mail).then(ok, no); } catch (err) { no(); }
+  });
+  const teamA = '#ffffff', teamB = '#7fb1ff', hot = '#e0115f';
+  const players = Array.from({length: 14}, (_, i) => ({
+    t: i < 7 ? 'A' : 'B', bx: (i % 7 + 1) / 8 * (i < 7 ? .95 : 1.0) + (i < 7 ? 0 : -.02),
+    by: ((i * 37) % 100) / 100 * .7 + .15, ax: .04 + (i % 3) * .015, ay: .05 + (i % 4) * .012,
+    fx: .3 + (i % 5) * .07, fy: .25 + (i % 6) * .05, ph: i * 1.7, conf: (0.86 + ((i * 13) % 13) / 100).toFixed(2), trail: []
+  }));
+  let W = 0, H = 0, dpr = 1;
+  const size = () => { dpr = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  const ro = new ResizeObserver(() => { size(); draw(performance.now()); }); ro.observe(cv);
+  function field() {
+    const m = Math.max(14, W * .03);
+    ctx.fillStyle = '#0f3b2a'; ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 10; i++) { if (i % 2) { ctx.fillStyle = '#ffffff08'; ctx.fillRect(m + i * (W - 2 * m) / 10, m, (W - 2 * m) / 10, H - 2 * m); } }
+    ctx.strokeStyle = '#ffffff70'; ctx.lineWidth = 1.5;
+    ctx.strokeRect(m, m, W - 2 * m, H - 2 * m);
+    ctx.beginPath(); ctx.moveTo(W / 2, m); ctx.lineTo(W / 2, H - m); ctx.stroke();
+    ctx.beginPath(); ctx.arc(W / 2, H / 2, Math.min(W, H) * .12, 0, 7); ctx.stroke();
+    const bw = (W - 2 * m) * .12, bh = (H - 2 * m) * .5;
+    ctx.strokeRect(m, H / 2 - bh / 2, bw, bh); ctx.strokeRect(W - m - bw, H / 2 - bh / 2, bw, bh);
+    return m;
+  }
+  function label(x, y, text, color) {
+    ctx.font = '500 11px "Red Hat Mono", monospace';
+    const w = ctx.measureText(text).width + 10;
+    ctx.fillStyle = color; ctx.fillRect(x, y - 17, w, 17);
+    ctx.fillStyle = color === hot ? '#fff' : '#0b1f4b'; ctx.fillText(text, x + 5, y - 5);
+  }
+  function draw(now) {
+    if (!W) return;
+    const t = now / 1000, m = field(), small = W < 520;
+    const px = p => m + (p.bx + Math.sin(t * p.fx + p.ph) * p.ax) * (W - 2 * m);
+    const py = p => m + (p.by + Math.cos(t * p.fy + p.ph) * p.ay) * (H - 2 * m);
+    const s = Math.max(16, Math.min(W, H) * .055);
+    players.forEach((p, i) => {
+      const x = px(p), y = py(p);
+      if (i % 5 === 0) { p.trail.push([x, y]); if (p.trail.length > 40) p.trail.shift();
+        ctx.strokeStyle = '#ffffff40'; ctx.setLineDash([3, 4]); ctx.beginPath(); p.trail.forEach(([a, b], k) => k ? ctx.lineTo(a, b) : ctx.moveTo(a, b)); ctx.stroke(); ctx.setLineDash([]); }
+      ctx.fillStyle = p.t === 'A' ? teamA : teamB; ctx.beginPath(); ctx.arc(x, y, s * .22, 0, 7); ctx.fill();
+      ctx.strokeStyle = p.t === 'A' ? '#ffffffcc' : '#7fb1ffcc'; ctx.lineWidth = 1.5; ctx.strokeRect(x - s / 2, y - s / 2, s, s);
+      if (!small || i % 3 === 0) label(x - s / 2, y - s / 2, `${small ? '' : 'jugador '}${p.conf}`, p.t === 'A' ? '#ffffff' : '#7fb1ff');
+    });
+    const a = players[(Math.floor(t / 3) % 7)], b = players[7 + (Math.floor(t / 3) + 2) % 7];
+    const k = (t % 3) / 3, e = k * k * (3 - 2 * k);
+    const bx = px(a) + (px(b) - px(a)) * e, by = py(a) + (py(b) - py(a)) * e;
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(bx, by, Math.max(3, s * .12), 0, 7); ctx.fill();
+    const bs = s * .7; ctx.strokeStyle = hot; ctx.lineWidth = 2; ctx.strokeRect(bx - bs / 2, by - bs / 2, bs, bs);
+    label(bx - bs / 2, by - bs / 2, 'pelota 0.93', hot);
+  }
+  const loop = now => { draw(now); if (!still) requestAnimationFrame(loop); };
+  size(); requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
